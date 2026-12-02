@@ -105,6 +105,22 @@ let memoria = { t: 0, avisos: null, sesion: null };
 const sesionActual = () => localStorage.getItem('token');
 const recordados = () => (memoria.sesion === sesionActual() ? memoria.avisos : null);
 
+// Avisos ya vistos, por id y texto: si el aviso cambia (por ejemplo, de 1 a 2 insumos bajo el
+// mínimo) vuelve a contar como nuevo. Se borra al cerrar sesión junto con el resto del storage.
+const CLAVE_VISTOS = 'avisosVistos';
+const firmaAviso = (a) => `${a.id}|${a.titulo}`;
+const leerVistos = () => {
+  try {
+    const v = JSON.parse(localStorage.getItem(CLAVE_VISTOS));
+    return Array.isArray(v) ? v : [];
+  } catch {
+    return [];
+  }
+};
+const guardarVistos = (v) => {
+  try { localStorage.setItem(CLAVE_VISTOS, JSON.stringify(v)); } catch { /* sin storage, solo en memoria */ }
+};
+
 /**
  * Campanita de avisos que acompaña la cabecera de todas las pantallas.
  * Muestra el globito con la cantidad de avisos y, al tocarla, el detalle con acceso directo
@@ -118,6 +134,7 @@ const CampanitaAvisos = ({ color = '#fff' }) => {
   const [cargando, setCargando] = useState(false);
   const [push, setPush] = useState(soportaPush() ? 'cargando' : 'no-soportado');
   const [mensajePush, setMensajePush] = useState('');
+  const [vistos, setVistos] = useState(leerVistos);
 
   // Evita setState tras desmontar: la campanita monta en cada cabecera y sus
   // pedidos async pueden resolver después de navegar a otra pantalla.
@@ -185,8 +202,19 @@ const CampanitaAvisos = ({ color = '#fff' }) => {
     }
   };
 
-  const cantidad = avisos?.length ?? 0;
-  const urgentes = avisos?.filter((a) => a.tono !== 'info').length ?? 0;
+  // Al abrir el panel, los avisos que se ven quedan marcados como vistos y el globito se apaga.
+  useEffect(() => {
+    if (!ancla || !avisos) return;
+    const firmas = avisos.map(firmaAviso);
+    if (firmas.every((f) => vistos.includes(f))) return;
+    const nuevas = [...new Set([...vistos, ...firmas])].slice(-50);
+    setVistos(nuevas);
+    guardarVistos(nuevas);
+  }, [ancla, avisos, vistos]);
+
+  const sinVer = avisos?.filter((a) => !vistos.includes(firmaAviso(a))) ?? [];
+  const cantidad = sinVer.length;
+  const urgentes = sinVer.filter((a) => a.tono !== 'info').length;
   const Icono = cantidad > 0 ? NotificationsActiveRoundedIcon : NotificationsNoneRoundedIcon;
 
   return (
