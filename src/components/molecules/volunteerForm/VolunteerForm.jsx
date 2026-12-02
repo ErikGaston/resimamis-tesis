@@ -2,7 +2,8 @@ import React from 'react'
 import dayjs from 'dayjs'
 import LabelInput from '../labelInput/LabelInput';
 import LabelDate from '../labelDate/LabelDate';
-import LabelSelect from '../labelSelect/LabelSelect';
+import { Typography } from '@mui/material';
+import { VolunteerHorarioSection } from '../volunteerHorario/VolunteerHorarioSection';
 import { fechaSinHora, formattedDate } from '../../../utils/dateFormat';
 import ButtonCustomized from '../../atoms/button/ButtonCustomized';
 import { filterNameChars } from '../../../utils/inputFilters';
@@ -194,25 +195,23 @@ const VolunteerForm = ({
                 helperText={fieldErrors.fechaInicio}
                 required
             />
-            <LabelSelect
-                label="Turno"
-                labelId="label-select-turno"
-                name='idTurno'
-                list={listTurnos}
-                value={m?.idTurno ?? ''}
-                onChange={(e) => onChangeSelect(e)}
-                placeholder={'Selecciona un turno'}
-                InputLabelProps={{
-                    style: { color: 'black', fontFamily: 'Montserrat' },
-                }}
-                displayEmpty={true}
-                labelColor={'#152C70'}
-                inputColor={'#152C70'}
-                styleLabel={{ fontSize: '16px' }}
-                required
-                error={!!fieldErrors.idTurno}
-                helperText={fieldErrors.idTurno}
-            />
+            <div>
+                <Typography sx={{ color: '#152C70', fontSize: '16px', fontWeight: 500, mb: 0.5 }}>
+                    Disponibilidad horaria *
+                </Typography>
+                <VolunteerHorarioSection
+                    valor={m?.disponibilidad ?? {}}
+                    onCambiar={(disponibilidad) => {
+                        setModel({ ...m, disponibilidad });
+                        clearField('horarios');
+                    }}
+                />
+                {fieldErrors.horarios && (
+                    <Typography sx={{ color: '#d32f2f', fontSize: '0.75rem', mt: 0.5, mx: 1.75 }}>
+                        {fieldErrors.horarios}
+                    </Typography>
+                )}
+            </div>
 
             <div>
                 <ButtonCustomized

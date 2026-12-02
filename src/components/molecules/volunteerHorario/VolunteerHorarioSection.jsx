@@ -21,11 +21,17 @@ const TURNOS = [
   { value: 'Jornada completa', label: 'Jornada completa' },
 ];
 
-export function VolunteerHorarioSection({ idVoluntaria, horarios, onSuccess }) {
+/**
+ * Días y turnos de una voluntaria.
+ * - En el perfil (idVoluntaria): carga los horarios y los guarda con su botón.
+ * - En el alta (valor + onCambiar): solo elige; se guarda junto con la voluntaria.
+ */
+export function VolunteerHorarioSection({ idVoluntaria, horarios, onSuccess, valor, onCambiar }) {
+  const embebido = typeof onCambiar === 'function';
   const dispatch = useDispatch();
   const { getHorarioDias: diasPayload, postHorario: postRes } = useSelector(
     (s) => s.horarioReducer,
-  );
+  ) ?? {};
 
   const diasOptions = useMemo(() => {
     const raw = diasPayload?.resultado ?? diasPayload?.listadoDias ?? diasPayload?.data ?? diasPayload;
@@ -38,7 +44,11 @@ export function VolunteerHorarioSection({ idVoluntaria, horarios, onSuccess }) {
       .filter((o) => o.value != null);
   }, [diasPayload]);
 
-  const [seleccion, setSeleccion] = useState({});
+  const [seleccionLocal, setSeleccionLocal] = useState({});
+  const seleccion = embebido ? (valor ?? {}) : seleccionLocal;
+  const setSeleccion = embebido
+    ? (cambio) => onCambiar(typeof cambio === 'function' ? cambio(valor ?? {}) : cambio)
+    : setSeleccionLocal;
 
   useEffect(() => {
     dispatch(getHorarioDias());
@@ -47,7 +57,7 @@ export function VolunteerHorarioSection({ idVoluntaria, horarios, onSuccess }) {
 
   // Pre-carga los horarios activos de la voluntaria al montar o cuando cambian
   useEffect(() => {
-    if (!Array.isArray(horarios) || horarios.length === 0) return;
+    if (embebido || !Array.isArray(horarios) || horarios.length === 0) return;
     const initial = {};
     horarios
       .filter((h) => h.activa !== false && h.idDia != null)
@@ -57,11 +67,11 @@ export function VolunteerHorarioSection({ idVoluntaria, horarios, onSuccess }) {
           initial[h.idDia] = { turno: h.turno ?? 'Mañana' };
         }
       });
-    setSeleccion(initial);
-  }, [horarios]);
+    setSeleccionLocal(initial);
+  }, [horarios, embebido]);
 
   useEffect(() => {
-    if (postRes != null) {
+    if (!embebido && postRes != null) {
       dispatch(showToast({ message: 'Disponibilidad guardada correctamente.', severity: 'success' }));
       dispatch(clearHorarioWrites());
       onSuccess?.();
@@ -173,7 +183,7 @@ export function VolunteerHorarioSection({ idVoluntaria, horarios, onSuccess }) {
         </Box>
       )}
 
-      <Button
+      {!embebido && <Button
         variant="contained"
         fullWidth
         onClick={submit}
@@ -196,7 +206,7 @@ export function VolunteerHorarioSection({ idVoluntaria, horarios, onSuccess }) {
         {diasSeleccionados === 0
           ? 'Seleccioná al menos un día'
           : `Guardar disponibilidad (${diasSeleccionados} día${diasSeleccionados !== 1 ? 's' : ''})`}
-      </Button>
+      </Button>}
     </Box>
   );
 }

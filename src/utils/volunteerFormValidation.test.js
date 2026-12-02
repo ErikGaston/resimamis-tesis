@@ -14,7 +14,7 @@ const validAlta = () => ({
   mail: 'ana@mail.com',
   fechaNacimiento: dayjs().subtract(25, 'year').format('YYYY-MM-DD'),
   fechaInicio: dayjs().format('YYYY-MM-DD'),
-  idTurno: 1,
+  disponibilidad: { 1: { turno: 'Mañana' } },
 });
 
 describe('validateVolunteerAlta', () => {
@@ -41,9 +41,9 @@ describe('validateVolunteerAlta', () => {
     const lejos = dayjs().subtract(2, 'month').format('YYYY-MM-DD');
     expect(validateVolunteerAlta({ ...validAlta(), fechaInicio: lejos }).errors.fechaInicio).toBeTruthy();
   });
-  it('turno obligatorio y dentro de 1-3', () => {
-    expect(validateVolunteerAlta({ ...validAlta(), idTurno: 5 }).errors.idTurno).toBeTruthy();
-    expect(validateVolunteerAlta({ ...validAlta(), idTurno: undefined }).errors.idTurno).toBeTruthy();
+  it('exige al menos un día de disponibilidad', () => {
+    expect(validateVolunteerAlta({ ...validAlta(), disponibilidad: {} }).errors.horarios).toBeTruthy();
+    expect(validateVolunteerAlta({ ...validAlta(), disponibilidad: undefined }).errors.horarios).toBeTruthy();
   });
 });
 
@@ -70,5 +70,16 @@ describe('normalizeVolunteerPayload', () => {
     expect(p.dni).toBe(47110017);
     expect(p.idEstado).toBe(2);
     expect(p).not.toHaveProperty('idTurno');
+  });
+});
+
+describe('normalizeVolunteerPayload — disponibilidad del alta', () => {
+  it('convierte la disponibilidad en horarios [{ idDia, turno }]', () => {
+    const p = normalizeVolunteerPayload({ nombre: 'ana', disponibilidad: { 1: { turno: 'Mañana' }, 4: { turno: 'Tarde' } } });
+    expect(p.horarios).toEqual([{ idDia: 1, turno: 'Mañana' }, { idDia: 4, turno: 'Tarde' }]);
+    expect(p).not.toHaveProperty('disponibilidad');
+  });
+  it('sin disponibilidad (edición) no manda horarios', () => {
+    expect(normalizeVolunteerPayload({ nombre: 'ana' })).not.toHaveProperty('horarios');
   });
 });

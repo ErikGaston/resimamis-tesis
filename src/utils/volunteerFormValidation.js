@@ -46,6 +46,7 @@ export const INITIAL_VOLUNTEER_FIELD_ERRORS = {
   fechaInicio: '',
   fechaFin: '',
   idTurno: '',
+  horarios: '',
 };
 
 function assignmentWindowBounds() {
@@ -197,10 +198,10 @@ export function validateVolunteerAlta(model, options = {}) {
     }
   }
 
-  const turno = volunteerTurnoRaw(model);
-  const turnoNum = turno === '' || turno === undefined || turno === null ? NaN : Number(turno);
-  if (!Number.isInteger(turnoNum) || !VOLUNTEER_TURNO_VALUES.includes(turnoNum)) {
-    set('idTurno', 'El turno es obligatorio.');
+  // La disponibilidad (días y turno) reemplaza al viejo "Turno", que el back pisaba en el alta.
+  const dias = Object.keys(model?.disponibilidad ?? {});
+  if (dias.length === 0) {
+    set('horarios', 'Marcá al menos un día de disponibilidad.');
   }
 
   return { ok, errors };
@@ -374,6 +375,13 @@ export function normalizeVolunteerPayload(model) {
     p.idEstado = Number(p.idTurno);
   }
   delete p.idTurno;
+  // Alta: { idDia: { turno } } → horarios [{ idDia, turno }], que el back guarda con la voluntaria.
+  if (p.disponibilidad && typeof p.disponibilidad === 'object') {
+    p.horarios = Object.entries(p.disponibilidad)
+      .map(([idDia, v]) => ({ idDia: Number(idDia), turno: v?.turno || 'Mañana' }))
+      .filter((h) => Number.isFinite(h.idDia));
+  }
+  delete p.disponibilidad;
   if (p.idEstado !== '' && p.idEstado != null) {
     p.idEstado = Number(p.idEstado);
   }
