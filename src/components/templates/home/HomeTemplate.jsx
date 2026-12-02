@@ -5,6 +5,7 @@ import imgPortada from '../../../assets/home/portada.png'
 import Modules from '../../organisms/homeCarousels/Modules';
 import VolutariasDisponible from '../../organisms/homeCarousels/VolutariasDisponible';
 import PanelTrabajo from '../../organisms/homeCarousels/PanelTrabajo';
+import TarjetaEntrada from '../../molecules/tarjetaEntrada/TarjetaEntrada';
 import { APP_SCROLL_BOTTOM_PADDING } from '../../../helpers/const/appLayout';
 
 export const HomeTemplate = (props) => {
@@ -28,7 +29,8 @@ export const HomeTemplate = (props) => {
             <Modules
                 nameVolunteer={nameVolunteer}
             />
-            <div style={{ padding: '40px 0' }}>
+            <TarjetaEntrada />
+            <div style={{ padding: '32px 0' }}>
                 <VolutariasDisponible
                     listVolunteersFree={listVolunteersFree}
                 />
