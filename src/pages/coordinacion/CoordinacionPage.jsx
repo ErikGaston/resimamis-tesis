@@ -34,6 +34,8 @@ import TimerIcon from '@mui/icons-material/Timer';
 import HistoryIcon from '@mui/icons-material/History';
 import SummarizeIcon from '@mui/icons-material/Summarize';
 import AutoModeIcon from '@mui/icons-material/AutoMode';
+import DrawIcon from '@mui/icons-material/Draw';
+import FirmasConsentimiento from '../../components/organisms/reportes/FirmasConsentimiento';
 import CierresAutomaticos from '../../components/organisms/reportes/CierresAutomaticos';
 import HistorialBajas from '../../components/organisms/reportes/HistorialBajas';
 import ReporteDiario from '../../components/organisms/reportes/ReporteDiario';
@@ -128,6 +130,7 @@ const MENU_ITEMS = [
   { label: 'Historial de bajas', icon: <HistoryIcon /> },
   { label: 'Reporte diario', icon: <SummarizeIcon /> },
   { label: 'Cierres automáticos', icon: <AutoModeIcon /> },
+  { label: 'Firmas de consentimiento', icon: <DrawIcon /> },
 ];
 
 function TabPanel({ children, value, index }) {
@@ -1418,6 +1421,10 @@ export const CoordinacionPage = () => {
               resultado={reporte?.cierresAutomaticos}
               onConsultar={(params) => dispatch(getCierresAutomaticos(params))}
             />
+          </TabPanel>
+
+          <TabPanel value={tab} index={9}>
+            <FirmasConsentimiento />
           </TabPanel>
 
         </Paper>

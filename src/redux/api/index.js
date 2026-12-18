@@ -1131,3 +1131,11 @@ export const getConsentimientoEstado = async () =>
 export const postConsentimientoFirmar = async (payload) =>
   AxiosInstance.post('/consentimiento/firmar', payload).then((r) => r).catch((e) => { throw e; });
 //#endregion
+
+/** Firmas del consentimiento (solo coordinadoras): [{ idConsentimiento, dni, nombre, rol, version, fechaFirma (UTC), ip, dispositivo }]. */
+export const getConsentimientoFirmas = async () =>
+  AxiosInstance.get('/consentimiento/firmas').then((r) => r).catch((e) => { throw e; });
+
+/** Imagen PNG de una firma, como Blob. */
+export const getConsentimientoFirmaImagen = async (id) =>
+  AxiosInstance.get(`/consentimiento/firmas/${id}/imagen`, { responseType: 'blob' }).then((r) => r.data).catch((e) => { throw e; });
