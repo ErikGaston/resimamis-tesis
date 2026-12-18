@@ -1121,3 +1121,13 @@ export const getCierreDiarioEstado = async () => {
   return AxiosInstance.get('/asignacion/cierre-diario/estado').then((r) => r).catch((e) => { throw e; });
 };
 //#endregion
+
+//#region - CONSENTIMIENTO
+/** Texto vigente del consentimiento y si la usuaria logueada ya lo firmó. */
+export const getConsentimientoEstado = async () =>
+  AxiosInstance.get('/consentimiento/estado').then((r) => r).catch((e) => { throw e; });
+
+/** Firma del consentimiento: `{ version, acepto, firmaPng }` (firmaPng = data URL PNG del trazo). */
+export const postConsentimientoFirmar = async (payload) =>
+  AxiosInstance.post('/consentimiento/firmar', payload).then((r) => r).catch((e) => { throw e; });
+//#endregion

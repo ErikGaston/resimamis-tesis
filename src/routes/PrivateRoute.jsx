@@ -1,5 +1,6 @@
 import React from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
+import { ConsentimientoGate } from '../pages/consentimiento/ConsentimientoGate';
 
 export const PrivateRoute = ({ children }) => {
   const location = useLocation();
@@ -9,5 +10,6 @@ export const PrivateRoute = ({ children }) => {
     return <Navigate to="/login" replace state={{ from: location }} />;
   }
 
-  return children;
+  // Primer ingreso (o texto nuevo): pide firmar el consentimiento antes de usar el sistema.
+  return <ConsentimientoGate>{children}</ConsentimientoGate>;
 };
