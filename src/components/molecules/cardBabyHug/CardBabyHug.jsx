@@ -147,7 +147,7 @@ const CardBabyHug = ({ item, editHug, submitStartHug, onAssignmentDetail, hayAbr
                             disabled={startBlocked}
                             sx={{
                                 background: startBlocked ? 'rgba(21,44,112,0.12)' : GRADIENT,
-                                minHeight: 40,
+                                minHeight: 48,
                                 borderRadius: '10px',
                                 fontWeight: 700,
                                 fontSize: '0.88rem',
@@ -176,7 +176,7 @@ const CardBabyHug = ({ item, editHug, submitStartHug, onAssignmentDetail, hayAbr
                             sx={{
                                 borderColor: 'rgba(230,81,0,0.35)',
                                 color: '#E65100',
-                                minHeight: 40,
+                                minHeight: 48,
                                 borderRadius: '10px',
                                 fontWeight: 600,
                                 fontSize: '0.88rem',

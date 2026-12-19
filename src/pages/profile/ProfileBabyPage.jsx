@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, Skeleton, Typography } from '@mui/material';
+import { Box, Button, Skeleton, Typography } from '@mui/material';
 import ExpandCircleDownIcon from '@mui/icons-material/ExpandCircleDown';
 import { Link, useParams } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
@@ -26,6 +26,7 @@ import { validateBabyForm, INITIAL_BABY_FIELD_ERRORS } from '../../utils/babyFor
 import { erroresVisibles } from '../../utils/erroresVisibles';
 import { getLocalities } from '../../redux/actions/genericsActions';
 import VisitasBebe from '../../components/organisms/visitasBebe/VisitasBebe';
+import ConfirmDialog from '../../components/common/ConfirmDialog';
 
 const GRADIENT = 'linear-gradient(90deg, #7F00FF 0%, #E100FF 100%)';
 const btnSave = {
@@ -411,7 +412,7 @@ export const ProfileBabyPage = () => {
                 onCrear={(payload) => dispatch(postVisita(payload))}
                 onEditar={(idVisita, payload) => dispatch(putVisita(idVisita, payload))}
                 onEliminar={(idVisita) =>
-                  openConfirm('¿Eliminar esta visita?', () => dispatch(postVisitaDelete(idVisita)))
+                  openConfirm('La visita dejará de figurar en la lista del bebé.', () => dispatch(postVisitaDelete(idVisita)))
                 }
               />
             }
@@ -420,14 +421,14 @@ export const ProfileBabyPage = () => {
         </Box>}
       </PageScrollMain>
 
-      <Dialog open={confirmDialog.open} onClose={handleCancelConfirm} maxWidth="xs" fullWidth>
-        <DialogTitle sx={{ fontWeight: 600, color: '#152C70' }}>Confirmar</DialogTitle>
-        <DialogContent><Typography>{confirmDialog.message}</Typography></DialogContent>
-        <DialogActions>
-          <Button onClick={handleCancelConfirm}>Cancelar</Button>
-          <Button onClick={handleConfirm} color="error" variant="contained">Eliminar</Button>
-        </DialogActions>
-      </Dialog>
+      <ConfirmDialog
+        open={confirmDialog.open}
+        title="Eliminar visita"
+        message={confirmDialog.message}
+        confirmLabel="Eliminar"
+        onConfirm={handleConfirm}
+        onCancel={handleCancelConfirm}
+      />
       <Footer />
     </Box>
   );

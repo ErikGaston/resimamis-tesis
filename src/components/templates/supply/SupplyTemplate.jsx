@@ -12,6 +12,7 @@ import SwapVertIcon from '@mui/icons-material/SwapVert';
 import WarningAmberIcon from '@mui/icons-material/WarningAmber';
 import { PageHeader } from '../../common/PageHeader';
 import AvisoStockBajo from '../../organisms/alertas/AvisoStockBajo';
+import ConfirmDialog from '../../common/ConfirmDialog';
 import {
   Box,
   Button,
@@ -882,47 +883,16 @@ const SupplyTemplate = (props) => {
             </Dialog>
           )}
 
-          {/* ── Dialog: Confirmar eliminación ── */}
+          {/* ── Confirmar eliminación ── */}
           {isCoord && (
-            <Dialog
+            <ConfirmDialog
               open={deleteConfirmOpen}
-              onClose={() => setDeleteConfirmOpen(false)}
-              maxWidth={false}
-              fullWidth
-              PaperProps={{ sx: DIALOG_SMALL_SX }}
-            >
-              <DialogTitle sx={{ fontWeight: 700, color: '#C23814', pb: 1 }}>
-                ¿Eliminar insumo?
-              </DialogTitle>
-              <DialogContent>
-                <Typography sx={{ color: '#152C70', fontSize: '0.95rem' }}>
-                  Se dará de baja{' '}
-                  <strong>{deleteTarget?.nombre ?? `Insumo #${deleteTarget?.idInsumo}`}</strong>.
-                  Esta acción no se puede deshacer.
-                </Typography>
-              </DialogContent>
-              <DialogActions sx={{ px: 3, py: 2, gap: 1 }}>
-                <Button onClick={() => setDeleteConfirmOpen(false)} sx={BTN_CANCEL_SX}>
-                  Cancelar
-                </Button>
-                <Button
-                  variant="contained"
-                  onClick={confirmDelete}
-                  sx={{
-                    ...BTN_SX,
-                    background: 'linear-gradient(135deg, #C23814 0%, #E53935 100%)',
-                    boxShadow: '0 4px 14px rgba(194,56,20,0.3)',
-                    '&:hover': {
-                      background: 'linear-gradient(135deg, #A52E10 0%, #C62828 100%)',
-                      boxShadow: '0 6px 18px rgba(194,56,20,0.4)',
-                    },
-                    flex: 1,
-                  }}
-                >
-                  Eliminar
-                </Button>
-              </DialogActions>
-            </Dialog>
+              title="¿Eliminar insumo?"
+              message={`Se dará de baja ${deleteTarget?.nombre ?? `Insumo #${deleteTarget?.idInsumo}`}. Dejará de aparecer en los listados.`}
+              confirmLabel="Eliminar"
+              onConfirm={confirmDelete}
+              onCancel={() => setDeleteConfirmOpen(false)}
+            />
           )}
 
           {/* ── Dialog: Bloqueo eliminación por stock ── */}

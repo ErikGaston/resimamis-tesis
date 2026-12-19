@@ -57,6 +57,7 @@ export const PanelDiaPage = () => {
                 coordinacion={data?.coordinacionHoy?.data}
                 cobertura={data?.coberturaHoy?.data}
                 cargando={data?.coordinacionHoy == null && data?.error == null}
+                error={data?.error != null && (data?.coordinacionHoy?.data == null || data?.coberturaHoy?.data == null)}
                 insumosBajoMinimo={insumosBajoMinimo}
                 onVerInsumos={() => navigate('/insumos')}
             />

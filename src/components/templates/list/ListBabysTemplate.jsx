@@ -3,7 +3,7 @@ import AddCircleIcon from '@mui/icons-material/AddCircle';
 import ChildCareOutlined from '@mui/icons-material/ChildCareOutlined';
 import ManageSearchIcon from '@mui/icons-material/ManageSearch';
 import SearchIcon from '@mui/icons-material/Search';
-import { Alert, Box, Button, Fab, InputAdornment, Skeleton, TextField, Typography } from '@mui/material';
+import { Alert, Box, Button, Chip, Fab, InputAdornment, Skeleton, TextField, Typography } from '@mui/material';
 
 const SkeletonCard = () => (
   <Box sx={{
@@ -81,6 +81,18 @@ const ListBabysTemplate = (props) => {
     return listBabys.filter((b) => babyMatchesQuery(b, searchQuery));
   }, [listBabys, searchQuery]);
 
+  const resumenPorSala = useMemo(() => {
+    if (!listBabys?.length) return [];
+    const conteo = new Map();
+    listBabys.forEach((b) => {
+      const nombre = (b?.sala?.nombre ?? b?.nombreSala ?? b?.salaInternacion ?? '').trim() || 'Sin sala';
+      conteo.set(nombre, (conteo.get(nombre) ?? 0) + 1);
+    });
+    return [...conteo.entries()]
+      .map(([nombre, cantidad]) => ({ nombre, cantidad }))
+      .sort((a, b) => b.cantidad - a.cantidad || a.nombre.localeCompare(b.nombre));
+  }, [listBabys]);
+
   const isCoordinatorDniQuery =
     Boolean(isCoordinator && onConsultarDniApi) &&
     /^\d{6,}$/.test(searchQuery.trim());
@@ -145,12 +157,12 @@ const ListBabysTemplate = (props) => {
               endIcon={<ManageSearchIcon sx={{ fontSize: '15px !important' }} />}
               onClick={handleConsultarDni}
               sx={{
-                fontSize: '0.72rem',
+                fontSize: '0.8rem',
                 color: '#7A659B',
                 textTransform: 'none',
-                py: 0,
-                px: 0.5,
-                minHeight: 'unset',
+                py: 0.75,
+                px: 1,
+                minHeight: 44,
                 '&:hover': { bgcolor: 'rgba(122, 101, 155, 0.08)' },
               }}
             >
@@ -187,6 +199,24 @@ const ListBabysTemplate = (props) => {
       )}
 
       <ContentScroll>
+        {resumenPorSala.length > 0 && (
+          <Box
+            aria-label="Bebés por sala"
+            sx={{
+              maxWidth: 560, mx: 'auto', mb: 1.5, display: 'flex', gap: 1, overflowX: 'auto',
+              pb: 0.5, '&::-webkit-scrollbar': { display: 'none' }, scrollbarWidth: 'none',
+            }}
+          >
+            {resumenPorSala.map((s) => (
+              <Chip
+                key={s.nombre}
+                label={`${s.nombre} · ${s.cantidad}`}
+                size="small"
+                sx={{ flexShrink: 0, bgcolor: 'rgba(143,0,255,0.08)', color: '#152C70', fontWeight: 600, fontSize: '0.8rem', height: 30 }}
+              />
+            ))}
+          </Box>
+        )}
         {!listadoCargado ? (
           <ListStack>
             {Array.from({ length: 6 }).map((_, i) => <SkeletonCard key={i} />)}

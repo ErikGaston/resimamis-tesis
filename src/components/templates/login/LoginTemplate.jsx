@@ -86,7 +86,7 @@ const LoginTemplate = ({ model, setModel, handleLogin, loading = false, error })
                     >
                         {loading
                             ? <CircularProgress size={22} sx={{ color: '#8F00FF' }} />
-                            : 'INICIAR SESIÓN'
+                            : 'Iniciar sesión'
                         }
                     </Button>
                     {error && (

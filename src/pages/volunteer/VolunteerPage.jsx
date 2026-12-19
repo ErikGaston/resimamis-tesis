@@ -2,9 +2,9 @@ import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { clearVolunteer, postVolunteer, getVolunteers } from "../../redux/actions/volunteerActions";
 import { showLoading } from "../../redux/actions/loadingActions";
+import { showToast } from "../../redux/actions/toastActions";
 import Loading from "../../components/atoms/loading/Loading";
 import Footer from "../../components/molecules/Footer";
-import DialogSuccess from "../../components/atoms/dialogSuccess/DialogSuccess";
 import VolunteerTemplate from "../../components/templates/volunteer/VolunteerTemplate";
 import { useNavigate } from "react-router-dom";
 import {
@@ -21,7 +21,6 @@ export const VolunteerPage = () => {
     const dataVolunteer = useSelector(state => state.volunteerReducer)
     const loading = useSelector(state => state.volunteerReducer?.loading)
     const [model, setModel] = useState({});
-    const [stateForm, setStateForm] = useState(null);
     const [fieldErrors, setFieldErrors] = useState({ ...INITIAL_VOLUNTEER_FIELD_ERRORS });
 
     // El botón queda deshabilitado hasta que el alta sea válida; para que se entienda por qué, los
@@ -49,18 +48,14 @@ export const VolunteerPage = () => {
 
     useEffect(() => {
         if (dataVolunteer?.error !== null) {
-            // dispatch(showLoading(false))
-            // setError(dataVolunteer?.error)
+            dispatch(showLoading(false))
         }
         if (dataVolunteer?.postVolunteer !== null) {
             setModel({})
             setFieldErrors({ ...INITIAL_VOLUNTEER_FIELD_ERRORS });
             dispatch(showLoading(false))
-            setStateForm('SUCCESS')
-            setTimeout(() => {
-                navigate('/voluntarias')
-                setStateForm(null);
-            }, [2500])
+            dispatch(showToast({ message: '¡La voluntaria se registró con éxito!', severity: 'success' }))
+            navigate('/voluntarias')
         }
     }, [dataVolunteer?.error, dataVolunteer?.postVolunteer])
 
@@ -79,14 +74,6 @@ export const VolunteerPage = () => {
                 fieldErrors={errorDeCampos}
                 setFieldErrors={setFieldErrors}
             />
-            {
-                stateForm === 'SUCCESS' &&
-                <DialogSuccess
-                    open={stateForm === 'SUCCESS'}
-                    setOpen={setStateForm}
-                    message={'¡La voluntaria se ha registrado con éxito!'}
-                />
-            }
             <Footer />
         </div>
     )

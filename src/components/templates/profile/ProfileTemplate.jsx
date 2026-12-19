@@ -140,7 +140,7 @@ export const ProfileTemplate = ({
           ) : (
             <AccordionCustomized
               item="datos-voluntaria"
-              defaultExpanded={false}
+              defaultExpanded={true}
               expandIcon={<ExpandCircleDownIcon style={{ color: '#8F00FF' }} />}
               summary={
                 <TitleAccordion>

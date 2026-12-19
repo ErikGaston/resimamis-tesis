@@ -69,7 +69,7 @@ const TarjetaEntrada = () => {
           onClick={() => marcar('salida')}
           disabled={ocupado}
           startIcon={ocupado ? <CircularProgress size={14} /> : <LogoutRoundedIcon />}
-          sx={{ textTransform: 'none', borderRadius: '12px', fontWeight: 600, color: '#7F00FF', borderColor: 'rgba(127,0,255,0.4)', minHeight: 40 }}
+          sx={{ textTransform: 'none', borderRadius: '12px', fontWeight: 600, color: '#7F00FF', borderColor: 'rgba(127,0,255,0.4)', minHeight: 48 }}
         >
           Salida
         </Button>

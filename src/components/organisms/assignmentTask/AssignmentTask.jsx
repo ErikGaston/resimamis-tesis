@@ -11,6 +11,7 @@ import RemoveRedEyeIcon from '@mui/icons-material/RemoveRedEye';
 import FlashOnIcon from '@mui/icons-material/FlashOn';
 import CloseIcon from '@mui/icons-material/Close';
 import { resolveIdTareaForGenerarTareas, babyRowKey } from '../../../utils/assignmentSelection';
+import ConfirmDialog from '../../common/ConfirmDialog';
 
 const GRADIENT = 'linear-gradient(90deg, #7F00FF 0%, #E100FF 100%)';
 
@@ -37,6 +38,12 @@ const AssignmentTask = ({
     const [quickVolId, setQuickVolId] = React.useState('');
     const [quickTareaId, setQuickTareaId] = React.useState('');
     const [quickOpen, setQuickOpen] = React.useState(false);
+    const [confirmOpen, setConfirmOpen] = React.useState(false);
+
+    const confirmAssign = () => {
+        setConfirmOpen(false);
+        submitAssignmentTask();
+    };
 
     const openQuick = () => setQuickOpen(true);
     const closeQuick = () => {
@@ -171,12 +178,21 @@ const AssignmentTask = ({
                         letterSpacing: '0.5px',
                         ...BTN_DISABLED_SX,
                     }}
-                    onClick={submitAssignmentTask}
+                    onClick={() => setConfirmOpen(true)}
                     disabled={!canSubmit}
                 >
                     {submitLabel}
                 </ButtonCustomized>
             </Box>
+
+            <ConfirmDialog
+                open={confirmOpen}
+                title="Generar asignaciones"
+                message={`Vas a generar asignaciones para ${selectedVolunteerIds.length} ${selectedVolunteerIds.length === 1 ? 'voluntaria' : 'voluntarias'} y ${selectedBabyTareaIds.length} ${selectedBabyTareaIds.length === 1 ? 'bebé' : 'bebés'}. ¿Confirmás?`}
+                confirmLabel="Generar"
+                onConfirm={confirmAssign}
+                onCancel={() => setConfirmOpen(false)}
+            />
 
             {/* ── Dialog asignación rápida ── */}
             <Dialog open={quickOpen} onClose={closeQuick} fullWidth maxWidth="xs">

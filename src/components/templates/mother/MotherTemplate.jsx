@@ -91,7 +91,7 @@ const MotherTemplate = ({ model, setModel, localities, estadosCiviles, submitMot
                     openSection={openSection}
                     setOpenSection={setOpenSection}
 
-                    expandedMother={typeForm === 'ALTA'}
+                    expandedMother={true}
                     editForm={edit}
                     typeForm={typeForm}
                     fieldErrors={fieldErrors}

@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { Box, Typography } from '@mui/material';
 
 const NAVY = '#152C70';
-const VIOLET = '#7F00FF';
+const VIOLET = '#8F00FF';
 
 /** Links internos que escribe el asistente: [Juana Pérez](bebe:12). */
 const RUTAS = {

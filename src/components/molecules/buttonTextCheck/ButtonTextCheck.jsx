@@ -25,8 +25,9 @@ const StyledButton = styled(Button)`
 
     text-transform: inherit;
     margin: 5px;
-    
+
     padding: 5px 8px;
+    min-height: 48px;
 
     border-radius: 10px;
     border: 1px solid #8F00FF;

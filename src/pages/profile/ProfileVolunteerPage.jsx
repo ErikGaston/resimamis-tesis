@@ -11,7 +11,6 @@ import { PageHeader } from '../../components/common/PageHeader';
 import { NoEncontrado, esIdValido } from '../../components/common/NoEncontrado';
 import { showLoading } from '../../redux/actions/loadingActions';
 import { showToast } from '../../redux/actions/toastActions';
-import DialogSuccess from '../../components/atoms/dialogSuccess/DialogSuccess';
 import {
   validateVolunteerProfile,
   normalizeVolunteerPayload,
@@ -76,7 +75,6 @@ export const ProfileVolunteerPage = () => {
   const modelRef = useRef(null);
   const originalModel = useRef(null);
   useEffect(() => { modelRef.current = model; }, [model]);
-  const [stateForm, setStateForm] = useState(null);
   const { id } = useParams();
   const [editForm, setEditFormRaw] = React.useState(false);
   const setEditForm = (val) => {
@@ -166,10 +164,7 @@ export const ProfileVolunteerPage = () => {
       setFieldErrors({ ...INITIAL_VOLUNTEER_FIELD_ERRORS });
       dispatch(showLoading(false));
       originalModel.current = JSON.stringify(modelRef.current);
-      setStateForm('SUCCESS')
-      setTimeout(() => {
-        setStateForm(null);
-      }, [2500])
+      dispatch(showToast({ message: 'La voluntaria se modificó con éxito.', severity: 'success' }))
     }
   }, [dataVolunteer?.error, dataVolunteer?.putVolunteer])
 
@@ -232,13 +227,6 @@ export const ProfileVolunteerPage = () => {
           </Box>
         )}
       </PageScrollMain>
-      {stateForm === 'SUCCESS' && (
-        <DialogSuccess
-          open={stateForm === 'SUCCESS'}
-          setOpen={setStateForm}
-          message={'La voluntaria se ha modificado con éxito'}
-        />
-      )}
       <Footer />
     </Box>
   )

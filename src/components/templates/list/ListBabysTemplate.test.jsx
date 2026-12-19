@@ -48,4 +48,17 @@ describe('ListBabysTemplate', () => {
     fireEvent.click(screen.getByLabelText('Dar de baja bebé Ana García'));
     expect(onDeleteBaby).toHaveBeenCalledWith(1, 'Ana García');
   });
+
+  it('muestra el resumen de bebés por sala (contando los tres campos de sala y el fallback)', () => {
+    const conSalas = [
+      { idBebe: 1, nombre: 'Ana', apellido: 'García', sala: { nombre: 'Sala A' } },
+      { idBebe: 2, nombre: 'Beto', apellido: 'López', nombreSala: 'Sala A' },
+      { idBebe: 3, nombre: 'Cora', apellido: 'Díaz', salaInternacion: 'Sala B' },
+      { idBebe: 4, nombre: 'Dani', apellido: 'Ruiz' },
+    ];
+    renderWithProviders(<ListBabysTemplate babys={conSalas} />);
+    expect(screen.getByText('Sala A · 2')).toBeInTheDocument();
+    expect(screen.getByText('Sala B · 1')).toBeInTheDocument();
+    expect(screen.getByText('Sin sala · 1')).toBeInTheDocument();
+  });
 });

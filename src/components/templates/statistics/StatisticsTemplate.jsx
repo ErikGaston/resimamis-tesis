@@ -205,7 +205,7 @@ const StatisticsTemplate = (props) => {
                         startIcon={<GridOnIcon />}
                         disabled={!hayDatos || exportando}
                         onClick={descargarExcel}
-                        sx={{ textTransform: 'none', fontWeight: 600, borderRadius: '10px', color: '#1D6F42', borderColor: 'rgba(29,111,66,0.4)' }}
+                        sx={{ textTransform: 'none', fontWeight: 600, minHeight: 44, borderRadius: '10px', color: '#1D6F42', borderColor: 'rgba(29,111,66,0.4)' }}
                     >
                         Excel
                     </Button>
@@ -214,7 +214,7 @@ const StatisticsTemplate = (props) => {
                         variant="outlined"
                         startIcon={<PictureAsPdfOutlinedIcon />}
                         onClick={descargarPdf}
-                        sx={{ textTransform: 'none', fontWeight: 600, borderRadius: '10px', color: '#C23814', borderColor: 'rgba(194,56,20,0.4)' }}
+                        sx={{ textTransform: 'none', fontWeight: 600, minHeight: 44, borderRadius: '10px', color: '#C23814', borderColor: 'rgba(194,56,20,0.4)' }}
                     >
                         PDF
                     </Button>

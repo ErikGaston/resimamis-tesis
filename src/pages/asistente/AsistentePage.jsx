@@ -52,11 +52,11 @@ export const CalificarRespuesta = ({ idRegistro, calificacion, onCambio }) => {
         <Box sx={{ mt: 0.75 }}>
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.25 }}>
                 <IconButton size="small" aria-label="Buena respuesta" aria-pressed={calificacion === 1} onClick={() => votar(1)}
-                    sx={{ color: calificacion === 1 ? '#2E7D32' : color, p: 0.5 }}>
+                    sx={{ color: calificacion === 1 ? '#2E7D32' : color, width: 44, height: 44 }}>
                     {calificacion === 1 ? <ThumbUpIcon sx={{ fontSize: 16 }} /> : <ThumbUpOutlinedIcon sx={{ fontSize: 16 }} />}
                 </IconButton>
                 <IconButton size="small" aria-label="Mala respuesta" aria-pressed={calificacion === -1} onClick={() => votar(-1)}
-                    sx={{ color: calificacion === -1 ? '#C23814' : color, p: 0.5 }}>
+                    sx={{ color: calificacion === -1 ? '#C23814' : color, width: 44, height: 44 }}>
                     {calificacion === -1 ? <ThumbDownIcon sx={{ fontSize: 16 }} /> : <ThumbDownOutlinedIcon sx={{ fontSize: 16 }} />}
                 </IconButton>
                 {calificacion !== 0 && (
@@ -275,7 +275,7 @@ export const AsistentePage = () => {
                                         startIcon={<CheckIcon />}
                                         disabled={data?.consultando || bloqueado}
                                         onClick={() => enviar(TEXTO_CONFIRMAR, { accionConfirmada: m.accionPendiente })}
-                                        sx={{ textTransform: 'none', fontWeight: 700, bgcolor: VIOLET, borderRadius: '10px', '&:hover': { bgcolor: '#7A00D6' } }}
+                                        sx={{ textTransform: 'none', fontWeight: 700, minHeight: 44, bgcolor: VIOLET, borderRadius: '10px', '&:hover': { bgcolor: '#7A00D6' } }}
                                     >
                                         Confirmar
                                     </Button>
@@ -285,7 +285,7 @@ export const AsistentePage = () => {
                                         startIcon={<CloseIcon />}
                                         disabled={data?.consultando || bloqueado}
                                         onClick={() => enviar(TEXTO_CANCELAR)}
-                                        sx={{ textTransform: 'none', fontWeight: 600, color: NAVY, borderColor: 'rgba(21,44,112,0.3)', borderRadius: '10px' }}
+                                        sx={{ textTransform: 'none', fontWeight: 600, minHeight: 44, color: NAVY, borderColor: 'rgba(21,44,112,0.3)', borderRadius: '10px' }}
                                     >
                                         Cancelar
                                     </Button>

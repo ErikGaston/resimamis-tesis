@@ -188,11 +188,8 @@ export const MotherPage = () => {
             setMotherStepDone(false);
             setOpenSection('madre');
             dispatch(showLoading(false))
-            setStateForm('SUCCESS')
-            setTimeout(() => {
-                navigate('/madres')
-                setStateForm(null);
-            }, [2500])
+            dispatch(showToast({ message: '¡La madre y su bebé se registraron con éxito!', severity: 'success' }))
+            navigate('/madres')
         }
     }, [dataMother?.error, dataMother?.postMother])
 
@@ -206,12 +203,8 @@ export const MotherPage = () => {
         if (dataBaby?.postBaby == null) return;
         dispatch(showLoading(false));
         dispatch(clearBabyWrites());
-        setType('El bebé');
-        setStateForm('SUCCESS');
-        setTimeout(() => {
-            setStateForm(null);
-            navigate('/bebes');
-        }, 2500);
+        dispatch(showToast({ message: '¡El bebé se registró con éxito!', severity: 'success' }));
+        navigate('/bebes');
     }, [dataBaby?.postBaby, dataBaby?.error])
 
     return (

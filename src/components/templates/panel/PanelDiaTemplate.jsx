@@ -130,7 +130,7 @@ function EsperadasHoy({ esperadas, fecha }) {
     );
 }
 
-const PanelDiaTemplate = ({ coordinacion, cobertura, cargando, insumosBajoMinimo, onVerInsumos }) => {
+const PanelDiaTemplate = ({ coordinacion, cobertura, cargando, error, insumosBajoMinimo, onVerInsumos }) => {
     const abrazos = coordinacion?.abrazosHoy ?? {};
     const sinAbrazo = cobertura?.bebesSinAbrazoHoy ?? [];
     const porcentaje = Number(cobertura?.porcentajeCobertura ?? 0);
@@ -143,6 +143,17 @@ const PanelDiaTemplate = ({ coordinacion, cobertura, cargando, insumosBajoMinimo
 
                     <AvisoStockBajo insumos={insumosBajoMinimo} onVerInsumos={onVerInsumos} sx={{ mb: 2 }} />
 
+                    {error ? (
+                        <Paper elevation={0} sx={{ p: 2.5, borderRadius: '14px', textAlign: 'center', border: '1px solid rgba(197,56,20,0.25)', bgcolor: 'rgba(197,56,20,0.05)' }}>
+                            <Typography sx={{ color: '#C53814', fontWeight: 700, fontSize: '0.95rem', mb: 0.5 }}>
+                                No se pudo cargar el panel
+                            </Typography>
+                            <Typography sx={{ color: 'rgba(21,44,112,0.75)', fontSize: '0.875rem' }}>
+                                Revisá la conexión e intentá de nuevo en un momento.
+                            </Typography>
+                        </Paper>
+                    ) : (
+                    <>
                     {cargando && !coordinacion ? <KpisSkeleton /> : (
                         <>
                             <Typography sx={{ fontSize: '0.7rem', fontWeight: 700, color: 'rgba(21,44,112,0.72)', textTransform: 'uppercase', letterSpacing: '0.06em', mb: 1 }}>
@@ -255,6 +266,8 @@ const PanelDiaTemplate = ({ coordinacion, cobertura, cargando, insumosBajoMinimo
                                 </Box>
                             )}
                         </>
+                    )}
+                    </>
                     )}
                 </Box>
             </PageScrollMain>

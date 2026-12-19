@@ -81,7 +81,7 @@ const MotherForm = ({
         }
         if (!/^\d+$/.test(raw) || raw.length > 2) return;
         const n = Number(raw);
-        if (n < 1 || n > 40) return;
+        if (n < 1 || n > 10) return;
         setModel({ ...m, cantidadHijos: n });
         clearField('cantidadHijos');
     }
