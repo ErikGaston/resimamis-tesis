@@ -73,6 +73,7 @@ activamente hacia patrones que este repo prohíbe.
 |-------|--------|----------|
 | `sync-api-contract` | del proyecto | diff entre `resimamis/Controllers/` y `src/redux/api/index.js` |
 | `nueva-feature-redux` | del proyecto | los 7 pasos para cablear una feature Redux completa |
+| `ux-pantallas` | del proyecto | rúbrica + benchmark de patrones para revisar/mejorar una pantalla (apoya en `10-frontend.md`) |
 | `ui-ux-pro-max` | terceros | base de datos de diseño (paletas, tipografías, layouts) |
 | `premium-ui-design` | terceros | sistemas de diseño y micro-interacciones sobre Emotion |
 

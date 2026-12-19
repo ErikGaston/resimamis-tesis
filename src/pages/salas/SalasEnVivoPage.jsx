@@ -32,6 +32,7 @@ const ESTADO_UI = {
   abrazando: { label: 'Abrazando', bg: 'rgba(46,125,50,0.14)', color: '#2E7D32' },
 };
 
+const listarEspanol = (xs) => (xs.length <= 1 ? xs.join('') : `${xs.slice(0, -1).join(', ')} y ${xs[xs.length - 1]}`);
 const capital = (s) => String(s ?? '').replace(/(^|\s)(\p{L})/gu, (m, esp, letra) => esp + letra.toUpperCase());
 const nombreCompleto = (o) => capital([o?.nombre, o?.apellido].filter(Boolean).join(' ').trim()) || 'Sin nombre';
 const nombreCorto = (o) => {
@@ -91,8 +92,8 @@ const VoluntariaArrastrable = ({ voluntaria }) => {
   );
 };
 
-/** Tarjeta de bebé: recibe voluntarias y se puede arrastrar (por la manija) a otra sala. */
-const TarjetaBebe = ({ bebe, asignacion, arrastrandoVoluntaria }) => {
+/** Tarjeta de bebé: tocarla abre la hoja de acciones; la manija permite arrastrarla a otra sala. */
+const TarjetaBebe = ({ bebe, asignacion, arrastrandoVoluntaria, onAbrir }) => {
   const estado = asignacion ? (asignacion.fechaHoraInicio ? 'abrazando' : 'asignado') : 'libre';
   const recibe = estado === 'libre';
   const drop = useDroppable({ id: `bebe-${bebe.id}`, data: { tipo: 'bebe', bebe }, disabled: !recibe });
@@ -114,17 +115,23 @@ const TarjetaBebe = ({ bebe, asignacion, arrastrandoVoluntaria }) => {
           ref={drag.setNodeRef}
           {...drag.attributes}
           {...drag.listeners}
-          size="small"
-          aria-label={`Mover a ${nombreCompleto(bebe)} a otra sala`}
-          sx={{ touchAction: 'none', cursor: 'grab', color: 'rgba(21,44,112,0.45)', p: 0.5 }}
+          aria-label={`Arrastrar a ${nombreCompleto(bebe)} para moverlo de sala`}
+          sx={{ touchAction: 'none', cursor: 'grab', color: 'rgba(21,44,112,0.45)', width: 44, height: 44 }}
         >
           <DragIndicatorIcon fontSize="small" />
         </IconButton>
-        <ChildCareIcon sx={{ fontSize: 20, color: PURPLE }} />
-        <Typography sx={{ flex: 1, minWidth: 0, fontWeight: 600, color: NAVY, fontSize: '0.92rem', textTransform: 'capitalize' }} noWrap>
-          {nombreCompleto(bebe)}
-        </Typography>
-        <Chip size="small" label={ui.label} sx={{ bgcolor: ui.bg, color: ui.color, fontWeight: 700, height: 22, fontSize: '0.7rem' }} />
+        <Box
+          onClick={() => onAbrir?.(bebe)}
+          role="button"
+          aria-label={`Acciones de ${nombreCompleto(bebe)}`}
+          sx={{ display: 'flex', alignItems: 'center', gap: 1, flex: 1, minWidth: 0, cursor: 'pointer', py: 0.5 }}
+        >
+          <ChildCareIcon sx={{ fontSize: 20, color: PURPLE }} />
+          <Typography sx={{ flex: 1, minWidth: 0, fontWeight: 600, color: NAVY, fontSize: '0.92rem', textTransform: 'capitalize' }} noWrap>
+            {nombreCompleto(bebe)}
+          </Typography>
+          <Chip size="small" label={ui.label} sx={{ bgcolor: ui.bg, color: ui.color, fontWeight: 700, height: 22, fontSize: '0.7rem' }} />
+        </Box>
       </Box>
       {asignacion && (
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, mt: 0.75, ml: 4.5 }}>
@@ -140,7 +147,7 @@ const TarjetaBebe = ({ bebe, asignacion, arrastrandoVoluntaria }) => {
 };
 
 /** Sección de una sala: recibe bebés arrastrados desde otra sala. */
-const SeccionSala = ({ sala, bebes, asignacionPorBebe, arrastrando }) => {
+const SeccionSala = ({ sala, bebes, asignacionPorBebe, arrastrando, onAbrirBebe }) => {
   const id = sala ? `sala-${sala.idSala}` : `sala-${SIN_SALA}`;
   const { setNodeRef, isOver } = useDroppable({ id, data: { tipo: 'sala', sala }, disabled: !sala });
   const recibeBebe = arrastrando === 'mov' && Boolean(sala);
@@ -165,9 +172,72 @@ const SeccionSala = ({ sala, bebes, asignacionPorBebe, arrastrando }) => {
           {recibeBebe ? 'Soltá acá para mover el bebé a esta sala' : 'No hay bebés en esta sala'}
         </Typography>
       ) : bebes.map((b) => (
-        <TarjetaBebe key={b.id} bebe={b} asignacion={asignacionPorBebe.get(b.id)} arrastrandoVoluntaria={arrastrando === 'vol'} />
+        <TarjetaBebe key={b.id} bebe={b} asignacion={asignacionPorBebe.get(b.id)} arrastrandoVoluntaria={arrastrando === 'vol'} onAbrir={onAbrirBebe} />
       ))}
     </Box>
+  );
+};
+
+/**
+ * Hoja de acciones al tocar un bebé: la vía tap-first (sin arrastrar).
+ * Asignar voluntaria (solo si está sin abrazar) y mover de sala, con botones grandes.
+ */
+const HojaAccionBebe = ({ bebe, asignacion, salas, voluntarias, onAsignar, onMover, onClose }) => {
+  const estado = asignacion ? (asignacion.fechaHoraInicio ? 'abrazando' : 'asignado') : 'libre';
+  const ui = ESTADO_UI[estado];
+  const botonSx = {
+    justifyContent: 'flex-start', textTransform: 'none', minHeight: 48, color: NAVY,
+    borderRadius: '12px', mb: 1,
+  };
+  return (
+    <Dialog
+      open
+      onClose={onClose}
+      PaperProps={{ sx: { m: 0, mx: 'auto', mb: 0, mt: 'auto', width: '100%', maxWidth: 444, borderRadius: '20px 20px 0 0', maxHeight: 'var(--app-vh, 90dvh)', display: 'flex', flexDirection: 'column' } }}
+      sx={{ '& .MuiDialog-container': { alignItems: 'flex-end' } }}
+    >
+      <DialogTitle sx={{ pb: 1 }}>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+          <ChildCareIcon sx={{ color: PURPLE }} />
+          <Typography sx={{ fontWeight: 700, color: NAVY, textTransform: 'capitalize', flex: 1, minWidth: 0 }} noWrap>
+            {nombreCompleto(bebe)}
+          </Typography>
+          <Chip size="small" label={ui.label} sx={{ bgcolor: ui.bg, color: ui.color, fontWeight: 700 }} />
+        </Box>
+      </DialogTitle>
+      <DialogContent sx={{ pt: '8px !important' }}>
+        {estado === 'libre' && (
+          <Box sx={{ mb: 2 }}>
+            <Typography sx={{ fontSize: '0.8rem', fontWeight: 700, color: NAVY, mb: 1 }}>Asignar voluntaria</Typography>
+            {voluntarias.length ? voluntarias.map((v) => (
+              <Button key={v.idVoluntaria} fullWidth onClick={() => onAsignar(v)} startIcon={<PersonOutlineIcon />}
+                sx={{ ...botonSx, border: '1px solid rgba(127,0,255,0.3)' }}>
+                {nombreCompleto(v)}
+              </Button>
+            )) : (
+              <Typography sx={{ fontSize: '0.85rem', color: 'rgba(21,44,112,0.6)' }}>No hay voluntarias libres ahora.</Typography>
+            )}
+          </Box>
+        )}
+        {asignacion && (
+          <Typography sx={{ fontSize: '0.85rem', color: 'rgba(21,44,112,0.75)', mb: 2 }}>
+            Abraza <b>{asignacion.nombreVoluntaria}</b>.
+          </Typography>
+        )}
+        <Typography sx={{ fontSize: '0.8rem', fontWeight: 700, color: NAVY, mb: 1 }}>Mover de sala</Typography>
+        {salas.length ? salas.map((s) => (
+          <Button key={s.idSala} fullWidth onClick={() => onMover(s)} startIcon={<MeetingRoomOutlinedIcon />}
+            sx={{ ...botonSx, border: '1px solid rgba(21,44,112,0.18)' }}>
+            {s.nombre}
+          </Button>
+        )) : (
+          <Typography sx={{ fontSize: '0.85rem', color: 'rgba(21,44,112,0.6)' }}>No hay otras salas disponibles.</Typography>
+        )}
+      </DialogContent>
+      <DialogActions sx={{ px: 3, pb: 'calc(12px + env(safe-area-inset-bottom))' }}>
+        <Button onClick={onClose} fullWidth sx={{ textTransform: 'none', minHeight: 44, color: NAVY }}>Cerrar</Button>
+      </DialogActions>
+    </Dialog>
   );
 };
 
@@ -180,6 +250,7 @@ const SalasEnVivoPage = () => {
   const [arrastre, setArrastre] = useState(null);
   const [ocupado, setOcupado] = useState(false);
   const [confirmarMovida, setConfirmarMovida] = useState(null);
+  const [accionBebe, setAccionBebe] = useState(null);
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
@@ -292,6 +363,13 @@ const SalasEnVivoPage = () => {
         >
           <Box sx={{ px: 2, pt: 2, pb: 4, position: 'relative' }}>
             {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
+            {datos?.fallo?.length > 0 && (
+              <Alert severity="warning" sx={{ mb: 2 }}>
+                {datos.fallo.length >= 4
+                  ? 'No pudimos cargar los datos del panel. Revisá la conexión y tocá «Actualizar».'
+                  : `No pudimos cargar ${listarEspanol(datos.fallo)}. Mostramos el resto; tocá «Actualizar» para reintentar.`}
+              </Alert>
+            )}
             {!vista ? (
               <Box sx={{ display: 'flex', justifyContent: 'center', py: 6 }}><CircularProgress sx={{ color: PURPLE }} /></Box>
             ) : (
@@ -310,15 +388,15 @@ const SalasEnVivoPage = () => {
                     </Typography>
                   )}
                   <Typography sx={{ fontSize: '0.72rem', color: 'rgba(21,44,112,0.6)', mt: 1 }}>
-                    Arrastrá una voluntaria sobre un bebé sin abrazar para asignarlo. Con la manija de cada bebé lo movés de sala.
+                    Tocá un bebé para asignarle una voluntaria o moverlo de sala. También podés arrastrar: una voluntaria sobre un bebé lo asigna; la manija de un bebé lo mueve de sala.
                   </Typography>
                 </Box>
 
                 {vista.porSala.map(({ sala, bebes }) => (
-                  <SeccionSala key={sala.idSala} sala={sala} bebes={bebes} asignacionPorBebe={vista.asignacionPorBebe} arrastrando={arrastre?.tipo} />
+                  <SeccionSala key={sala.idSala} sala={sala} bebes={bebes} asignacionPorBebe={vista.asignacionPorBebe} arrastrando={arrastre?.tipo} onAbrirBebe={setAccionBebe} />
                 ))}
                 {vista.sinSala.length > 0 && (
-                  <SeccionSala sala={null} bebes={vista.sinSala} asignacionPorBebe={vista.asignacionPorBebe} arrastrando={arrastre?.tipo} />
+                  <SeccionSala sala={null} bebes={vista.sinSala} asignacionPorBebe={vista.asignacionPorBebe} arrastrando={arrastre?.tipo} onAbrirBebe={setAccionBebe} />
                 )}
               </>
             )}
@@ -339,6 +417,18 @@ const SalasEnVivoPage = () => {
         </DndContext>
       </PageScrollMain>
       <Footer />
+
+      {accionBebe && vista && (
+        <HojaAccionBebe
+          bebe={accionBebe}
+          asignacion={vista.asignacionPorBebe.get(accionBebe.id)}
+          salas={vista.porSala.map((p) => p.sala).filter((s) => s.idSala !== accionBebe.idSala)}
+          voluntarias={vista.libres}
+          onAsignar={(v) => { const b = accionBebe; setAccionBebe(null); asignar(v, b); }}
+          onMover={(s) => { setConfirmarMovida({ bebe: accionBebe, sala: s }); setAccionBebe(null); }}
+          onClose={() => setAccionBebe(null)}
+        />
+      )}
 
       <Dialog open={Boolean(confirmarMovida)} onClose={() => setConfirmarMovida(null)}>
         <DialogTitle sx={{ color: NAVY, fontWeight: 700 }}>Mover de sala</DialogTitle>
