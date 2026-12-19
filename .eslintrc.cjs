@@ -26,4 +26,22 @@ module.exports = {
     // resto de los no-usados queden visibles.
     'no-unused-vars': ['warn', { argsIgnorePattern: '^_', varsIgnorePattern: '^(_|React$)' }],
   },
+  overrides: [
+    {
+      // Vitest corre con `globals: true` (ver vitest.config.js): esos globals no están
+      // en `env`, así que se declaran acá para los tests y el setup, y no disparan no-undef.
+      files: ['**/*.{test,spec}.{js,jsx}', 'src/test/**'],
+      globals: {
+        describe: 'readonly',
+        it: 'readonly',
+        test: 'readonly',
+        expect: 'readonly',
+        vi: 'readonly',
+        beforeAll: 'readonly',
+        afterAll: 'readonly',
+        beforeEach: 'readonly',
+        afterEach: 'readonly',
+      },
+    },
+  ],
 };
