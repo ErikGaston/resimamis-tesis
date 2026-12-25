@@ -660,6 +660,11 @@ export const CoordinacionPage = () => {
                         <Typography variant="caption" color="text.secondary" display="block" noWrap>
                           {a.nombreVoluntaria ?? '—'}{a.nombreSala ? ` · ${a.nombreSala}` : ''}
                         </Typography>
+                        {a.motivo && (
+                          <Typography variant="caption" display="block" sx={{ color: '#5F1FA8' }}>
+                            {a.motivo}
+                          </Typography>
+                        )}
                       </Box>
                       <Box sx={{ display: 'flex', gap: 0.5 }}>
                         <IconButton

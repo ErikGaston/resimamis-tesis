@@ -21,9 +21,11 @@ import StopIcon from '@mui/icons-material/Stop';
 import InventoryIcon from '@mui/icons-material/Inventory';
 import AssignmentIcon from '@mui/icons-material/Assignment';
 import CommentIcon from '@mui/icons-material/Comment';
+import LightbulbOutlinedIcon from '@mui/icons-material/LightbulbOutlined';
 import dayjs from 'dayjs';
 import styled from '@emotion/styled';
 import { esCierreAutomatico } from '../../../utils/cierreAutomatico';
+import { isCoordinadoraSession } from '../../../utils/coordinadoraRole';
 
 const NAVY = '#152C70';
 const PURPLE = '#7F00FF';
@@ -150,6 +152,9 @@ function AssignmentFullDialog({ item, onClose, onStartHug }) {
                 <DetailRow icon={<PersonIcon />} label="Voluntaria" value={item.nombreVoluntaria} />
                 {item.nombreSala && (
                     <DetailRow icon={<RoomIcon />} label="Sala" value={item.nombreSala} />
+                )}
+                {item.motivo && isCoordinadoraSession() && (
+                    <DetailRow icon={<LightbulbOutlinedIcon />} label="Por qué se eligió" value={item.motivo} />
                 )}
 
                 <Divider sx={{ my: 0.75, borderColor: 'rgba(143,0,255,0.08)' }} />

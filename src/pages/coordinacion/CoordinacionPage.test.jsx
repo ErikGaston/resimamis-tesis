@@ -28,4 +28,13 @@ describe('CoordinacionPage (smoke)', () => {
     renderWithProviders(<CoordinacionPage />, { preloadedState: S });
     expect(screen.queryByText(/^administración$/i)).not.toBeInTheDocument();
   });
+
+  it('muestra el motivo de cada asignación del día', () => {
+    const motivo = 'Primer abrazo, bebé con 30 días de internación';
+    renderWithProviders(<CoordinacionPage />, { preloadedState: {
+      ...S,
+      assignmentReducer: { getAssignmentToday: { data: [{ idAsignacion: 1, nombreBebe: 'Bebé Uno', nombreVoluntaria: 'Ana', motivo }] } },
+    } });
+    expect(screen.getByText(motivo)).toBeInTheDocument();
+  });
 });
