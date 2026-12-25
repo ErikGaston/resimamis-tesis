@@ -6,6 +6,7 @@ import ErrorOutlineIcon from '@mui/icons-material/ErrorOutline';
 import DrawOutlinedIcon from '@mui/icons-material/DrawOutlined';
 import logoMamis from '../../assets/login/mamis-login.svg';
 import FirmaPad from '../../components/molecules/firmaPad/FirmaPad';
+import TextoConsentimiento from '../../components/molecules/textoConsentimiento/TextoConsentimiento';
 import { getConsentimientoEstado, postConsentimientoFirmar } from '../../redux/api';
 
 /** Marca de "ya firmó" por sesión (token), así no se consulta en cada cambio de pantalla. */
@@ -29,12 +30,6 @@ const marcarFirmadoEnSesion = () => {
 
 const mensajeDeError = (e, porDefecto) =>
   e?.data?.message || e?.data?.errors?.[0] || porDefecto;
-
-/** Títulos del texto ("1. CARÁCTER VOLUNTARIO", encabezado en mayúsculas) van en negrita. */
-const esTitulo = (linea) => {
-  const t = linea.trim();
-  return t.length > 3 && t === t.toUpperCase() && /[A-ZÁÉÍÓÚÑ]/.test(t);
-};
 
 /**
  * En el primer ingreso (y cada vez que cambia el texto) pide leer y firmar el consentimiento
@@ -192,11 +187,7 @@ const PantallaConsentimiento = ({ datos, alFirmar }) => {
                 '&:focus-visible': { boxShadow: '0 0 0 3px rgba(143,0,255,.25)' },
               }}
             >
-              {datos.texto.split('\n').map((linea, i) => (
-                linea.trim() === ''
-                  ? <Box key={i} sx={{ height: 10 }} />
-                  : <Box key={i} component="p" sx={{ m: 0, fontWeight: esTitulo(linea) ? 700 : 400, color: esTitulo(linea) ? '#6b2d8e' : 'inherit', mt: esTitulo(linea) ? 0.5 : 0 }}>{linea}</Box>
-              ))}
+              <TextoConsentimiento texto={datos.texto} />
             </Box>
             {!leyoTodo && (
               <Typography sx={{ fontSize: 12.5, color: '#8F00FF', mt: -1 }}>

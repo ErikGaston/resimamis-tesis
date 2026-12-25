@@ -2,9 +2,10 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { screen, fireEvent } from '@testing-library/react';
 import { renderWithTheme } from '../../../test/renderWithProviders';
 import FirmasConsentimiento, { fechaHoraAr, dispositivoCorto } from './FirmasConsentimiento';
-import { getConsentimientoFirmas, getConsentimientoFirmaImagen } from '../../../redux/api';
+import { getConsentimientoEstado, getConsentimientoFirmas, getConsentimientoFirmaImagen } from '../../../redux/api';
 
 vi.mock('../../../redux/api', () => ({
+  getConsentimientoEstado: vi.fn(),
   getConsentimientoFirmas: vi.fn(),
   getConsentimientoFirmaImagen: vi.fn(),
 }));
@@ -40,6 +41,36 @@ describe('FirmasConsentimiento', () => {
     expect(await screen.findByAltText('Firma')).toHaveAttribute('src', 'blob:firma');
     expect(getConsentimientoFirmaImagen).toHaveBeenCalledWith(2);
     expect(screen.getByText('Android · Chrome')).toBeInTheDocument();
+  });
+
+  const abrirTexto = async () => {
+    getConsentimientoFirmas.mockResolvedValue({ data: { data: firmas } });
+    getConsentimientoFirmaImagen.mockResolvedValue(new Blob(['png']));
+    renderWithTheme(<FirmasConsentimiento />);
+    fireEvent.click(await screen.findByText('Valentina Ríos'));
+    fireEvent.click(await screen.findByRole('button', { name: 'Ver texto' }));
+  };
+
+  it('"Ver texto" muestra el texto que se firmó', async () => {
+    getConsentimientoEstado.mockResolvedValue({ data: { data: { version: '1', titulo: 'Consentimiento informado', texto: '1. CARÁCTER VOLUNTARIO\nParticipa en forma libre.' } } });
+    await abrirTexto();
+
+    expect(await screen.findByText('Participa en forma libre.')).toBeInTheDocument();
+    expect(screen.getByText('Consentimiento informado')).toBeInTheDocument();
+  });
+
+  it('si la firma es de otra versión no muestra el texto vigente', async () => {
+    getConsentimientoEstado.mockResolvedValue({ data: { data: { version: '2', titulo: 'Nuevo', texto: 'Texto nuevo.' } } });
+    await abrirTexto();
+
+    expect(await screen.findByText(/el texto vigente es la versión 2/)).toBeInTheDocument();
+    expect(screen.queryByText('Texto nuevo.')).not.toBeInTheDocument();
+  });
+
+  it('si falla la carga del texto lo avisa', async () => {
+    getConsentimientoEstado.mockRejectedValue({});
+    await abrirTexto();
+    expect(await screen.findByText('No se pudo cargar el texto.')).toBeInTheDocument();
   });
 
   it('filtra por nombre', async () => {

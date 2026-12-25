@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { Alert, Box, Button, Chip, Dialog, DialogActions, DialogContent, DialogTitle, Paper, TextField, Typography } from '@mui/material';
 import DrawIcon from '@mui/icons-material/Draw';
-import { getConsentimientoFirmaImagen, getConsentimientoFirmas } from '../../../redux/api';
+import TextoConsentimiento from '../../molecules/textoConsentimiento/TextoConsentimiento';
+import { getConsentimientoEstado, getConsentimientoFirmaImagen, getConsentimientoFirmas } from '../../../redux/api';
 import { coincideBusqueda } from '../../../utils/textSearch';
 
 const NAVY = '#152C70';
@@ -43,6 +44,9 @@ const FirmasConsentimiento = () => {
     const [abierta, setAbierta] = useState(null);
     const [imagen, setImagen] = useState(null);
     const [errorImagen, setErrorImagen] = useState(null);
+    const [verTexto, setVerTexto] = useState(false);
+    const [vigente, setVigente] = useState(null);
+    const [errorTexto, setErrorTexto] = useState(null);
 
     useEffect(() => {
         let vivo = true;
@@ -70,6 +74,22 @@ const FirmasConsentimiento = () => {
             if (url) URL.revokeObjectURL(url);
         };
     }, [abierta]);
+
+    const abrirTexto = () => {
+        setVerTexto(true);
+        if (vigente) return;
+        setErrorTexto(null);
+        getConsentimientoEstado()
+            .then((r) => {
+                const d = r?.data?.data;
+                if (d?.texto) setVigente(d);
+                else setErrorTexto('No se pudo cargar el texto.');
+            })
+            .catch((e) => setErrorTexto(e?.data?.message ?? 'No se pudo cargar el texto.'));
+    };
+
+    // El sistema solo guarda el texto vigente: una firma de otra versión no se muestra con el texto equivocado.
+    const mismaVersion = !!vigente && String(vigente.version) === String(abierta?.version);
 
     const visibles = (firmas ?? []).filter((f) => coincideBusqueda(busqueda, [f.nombre], f.dni));
 
@@ -144,12 +164,39 @@ const FirmasConsentimiento = () => {
                     <Dato titulo="DNI" valor={abierta?.dni} />
                     <Dato titulo="Rol" valor={abierta?.rol} />
                     <Dato titulo="Aceptó y firmó" valor={fechaHoraAr(abierta?.fechaFirma)} />
-                    <Dato titulo="Versión del texto" valor={abierta?.version} />
+                    <Dato titulo="Versión del texto" valor={(
+                        <>
+                            {abierta?.version ?? '—'}
+                            <Button size="small" onClick={abrirTexto} sx={{ textTransform: 'none', ml: 1, p: 0, minWidth: 0, fontWeight: 700 }}>
+                                Ver texto
+                            </Button>
+                        </>
+                    )} />
                     <Dato titulo="Dispositivo" valor={dispositivoCorto(abierta?.dispositivo)} />
                     <Dato titulo="IP" valor={abierta?.ip} />
                 </DialogContent>
                 <DialogActions>
                     <Button onClick={() => setAbierta(null)}>Cerrar</Button>
+                </DialogActions>
+            </Dialog>
+
+            <Dialog open={verTexto} onClose={() => setVerTexto(false)} fullWidth maxWidth="sm" scroll="paper">
+                <DialogTitle sx={{ color: NAVY, fontWeight: 700 }}>
+                    {mismaVersion ? vigente.titulo : 'Texto del consentimiento'}
+                    <Typography sx={{ fontSize: '0.82rem', color: SECUNDARIO }}>Versión {abierta?.version}</Typography>
+                </DialogTitle>
+                <DialogContent dividers sx={{ fontSize: 14.5, lineHeight: 1.65, color: '#2B1A4A' }}>
+                    {mismaVersion && <TextoConsentimiento texto={vigente.texto} />}
+                    {vigente && !mismaVersion && (
+                        <Alert severity="info">
+                            Esta firma es de la versión {abierta?.version} y el texto vigente es la versión {vigente.version}. El texto anterior no se puede ver desde acá.
+                        </Alert>
+                    )}
+                    {!vigente && !errorTexto && <Typography sx={{ color: SECUNDARIO, fontSize: '0.85rem' }}>Cargando texto…</Typography>}
+                    {errorTexto && <Alert severity="error">{errorTexto}</Alert>}
+                </DialogContent>
+                <DialogActions>
+                    <Button onClick={() => setVerTexto(false)}>Volver</Button>
                 </DialogActions>
             </Dialog>
         </Box>
