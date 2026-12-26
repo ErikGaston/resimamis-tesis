@@ -140,26 +140,28 @@ const ListVolunteerTemplate = (props) => {
           </EmptyState>
         ) : null}
       </ContainerList>
-      <Fab
-        component={Link}
-        to="/voluntaria"
-        color="primary"
-        aria-label="Registrar nueva voluntaria"
-        sx={{
-          position: 'fixed',
-          right: fabRightInsetInColumn,
-          bottom: fabBottomAboveNav,
-          zIndex: 9,
-          width: 56,
-          height: 56,
-          background: 'linear-gradient(135deg, #A54DFF 0%, #8F00FF 100%)',
-          boxShadow: '0 6px 20px rgba(143, 0, 255, 0.35)',
-          '&:hover': { background: 'linear-gradient(135deg, #B55DFF 0%, #9F10FF 100%)' },
-          '&:focus-visible': { outline: '3px solid #FFEB3B', outlineOffset: 2 },
-        }}
-      >
-        <AddCircleIcon sx={{ fontSize: 32, color: '#fff' }} />
-      </Fab>
+      {isCoordinator && (
+        <Fab
+          component={Link}
+          to="/voluntaria"
+          color="primary"
+          aria-label="Registrar nueva voluntaria"
+          sx={{
+            position: 'fixed',
+            right: fabRightInsetInColumn,
+            bottom: fabBottomAboveNav,
+            zIndex: 9,
+            width: 56,
+            height: 56,
+            background: 'linear-gradient(135deg, #A54DFF 0%, #8F00FF 100%)',
+            boxShadow: '0 6px 20px rgba(143, 0, 255, 0.35)',
+            '&:hover': { background: 'linear-gradient(135deg, #B55DFF 0%, #9F10FF 100%)' },
+            '&:focus-visible': { outline: '3px solid #FFEB3B', outlineOffset: 2 },
+          }}
+        >
+          <AddCircleIcon sx={{ fontSize: 32, color: '#fff' }} />
+        </Fab>
+      )}
       <MailVolunteerDialog open={Boolean(mailPara)} voluntaria={mailPara} onClose={() => setMailPara(null)} />
     </PageRoot>
   );

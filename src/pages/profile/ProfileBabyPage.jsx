@@ -27,6 +27,7 @@ import { erroresVisibles } from '../../utils/erroresVisibles';
 import { getLocalities } from '../../redux/actions/genericsActions';
 import VisitasBebe from '../../components/organisms/visitasBebe/VisitasBebe';
 import ConfirmDialog from '../../components/common/ConfirmDialog';
+import { isCoordinadoraSession } from '../../utils/coordinadoraRole';
 
 const GRADIENT = 'linear-gradient(90deg, #7F00FF 0%, #E100FF 100%)';
 const btnSave = {
@@ -185,7 +186,8 @@ export const ProfileBabyPage = () => {
           // Initial load: only set if not already set
           setBabyModel((prev) => prev ?? found);
         }
-        if (found.idMadre != null && !found.madre) {
+        // La ficha de la madre es solo de coordinación.
+        if (found.idMadre != null && !found.madre && isCoordinadoraSession()) {
           dispatch(getMotherId(found.idMadre));
         }
       } else {

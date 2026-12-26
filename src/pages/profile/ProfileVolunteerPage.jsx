@@ -20,6 +20,7 @@ import { VolunteerHorarioSection } from '../../components/molecules/volunteerHor
 import AccordionCustomized from '../../components/atoms/accordionCustomized/AccordionCustomized';
 import ExpandCircleDownIcon from '@mui/icons-material/ExpandCircleDown';
 import CalendarMonthIcon from '@mui/icons-material/CalendarMonth';
+import { isCoordinadoraSession, readVolunteerSession } from '../../utils/coordinadoraRole';
 
 function FieldSkeleton({ multiline = false }) {
   return (
@@ -76,6 +77,9 @@ export const ProfileVolunteerPage = () => {
   const originalModel = useRef(null);
   useEffect(() => { modelRef.current = model; }, [model]);
   const { id } = useParams();
+  // Una voluntaria mira el perfil de las demás, pero solo edita el suyo.
+  const sesion = readVolunteerSession();
+  const puedeEditar = isCoordinadoraSession() || String(sesion?.id ?? sesion?.idVoluntaria ?? '') === String(id);
   const [editForm, setEditFormRaw] = React.useState(false);
   const setEditForm = (val) => {
     if (val === true && !editForm) {
@@ -199,6 +203,7 @@ export const ProfileVolunteerPage = () => {
             editForm={editForm}
             setEditForm={setEditForm}
             type="VOLUNTEER"
+            canEdit={puedeEditar}
             fieldErrors={fieldErrors}
             setFieldErrors={setFieldErrors}
           />
@@ -220,6 +225,7 @@ export const ProfileVolunteerPage = () => {
                 <VolunteerHorarioSection
                   idVoluntaria={Number(model.idVoluntaria)}
                   horarios={model?.horarios ?? []}
+                  soloLectura={!puedeEditar}
                   onSuccess={() => dispatch(getVolunteerById(id))}
                 />
               }

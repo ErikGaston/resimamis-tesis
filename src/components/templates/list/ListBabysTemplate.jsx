@@ -268,34 +268,38 @@ const ListBabysTemplate = (props) => {
                 maxWidth: 280,
               }}
             >
-              Podés dar de alta un bebé con el botón +, eligiendo una madre ya registrada o cargando una nueva.
+              {isCoordinator
+                ? 'Podés dar de alta un bebé con el botón +, eligiendo una madre ya registrada o cargando una nueva.'
+                : 'Cuando coordinación cargue uno, lo vas a ver acá.'}
             </Typography>
           </EmptyState>
         ) : null}
       </ContentScroll>
 
-      <Fab
-        component={Link}
-        to="/madre?madreExistente=1"
-        color="primary"
-        aria-label="Registrar bebé"
-        sx={{
-          position: 'fixed',
-          bottom: fabBottomAboveNav,
-          right: fabRightInsetInColumn,
-          zIndex: 9,
-          width: 56,
-          height: 56,
-          background: 'linear-gradient(135deg, #A54DFF 0%, #8F00FF 100%)',
-          boxShadow: '0 6px 20px rgba(143, 0, 255, 0.35)',
-          '&:hover': {
-            background: 'linear-gradient(135deg, #B55DFF 0%, #9F10FF 100%)',
-          },
-          '&:focus-visible': { outline: '3px solid #FFEB3B', outlineOffset: 2 },
-        }}
-      >
-        <AddCircleIcon sx={{ fontSize: 32, color: '#fff' }} />
-      </Fab>
+      {isCoordinator && (
+        <Fab
+          component={Link}
+          to="/madre?madreExistente=1"
+          color="primary"
+          aria-label="Registrar bebé"
+          sx={{
+            position: 'fixed',
+            bottom: fabBottomAboveNav,
+            right: fabRightInsetInColumn,
+            zIndex: 9,
+            width: 56,
+            height: 56,
+            background: 'linear-gradient(135deg, #A54DFF 0%, #8F00FF 100%)',
+            boxShadow: '0 6px 20px rgba(143, 0, 255, 0.35)',
+            '&:hover': {
+              background: 'linear-gradient(135deg, #B55DFF 0%, #9F10FF 100%)',
+            },
+            '&:focus-visible': { outline: '3px solid #FFEB3B', outlineOffset: 2 },
+          }}
+        >
+          <AddCircleIcon sx={{ fontSize: 32, color: '#fff' }} />
+        </Fab>
+      )}
     </PageWrap>
   );
 };

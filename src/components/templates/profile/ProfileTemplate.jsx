@@ -59,6 +59,7 @@ export const ProfileTemplate = ({
   myProfile = false,
   hideHeader = false,
   submitDisabled = false,
+  canEdit = true,
 }) => {
   const headerTitle = [model?.nombre, model?.apellido].filter(Boolean).join(' ').trim() || 'Perfil'
 
@@ -73,7 +74,7 @@ export const ProfileTemplate = ({
         setFieldErrors={setFieldErrors}
         myProfile={myProfile}
       />
-      <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1, mt: 2 }}>
+      {canEdit && <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1, mt: 2 }}>
         {!editForm ? (
           <Button
             variant="contained"
@@ -104,7 +105,7 @@ export const ProfileTemplate = ({
             </Button>
           </>
         )}
-      </Box>
+      </Box>}
     </>
   )
 

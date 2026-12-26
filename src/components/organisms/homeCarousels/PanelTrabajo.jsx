@@ -14,7 +14,7 @@ import SmartToyOutlinedIcon from "@mui/icons-material/SmartToyOutlined";
 import MeetingRoomOutlinedIcon from "@mui/icons-material/MeetingRoomOutlined";
 
 const ROW_PERSONAS = [
-    { name: "Madres", image: mama, url: "/madres" },
+    { name: "Madres", image: mama, url: "/madres", soloCoordinadora: true },
     { name: "Bebés", image: bebe, url: "/bebes" },
     { name: "Voluntarias", image: voluntaria, url: "/voluntarias" },
 ];
@@ -142,7 +142,7 @@ const PanelTrabajo = () => {
 
             <SectionLabel>Personas</SectionLabel>
             <Box sx={{ display: "flex", gap: 1.5, mb: 2 }}>
-                {ROW_PERSONAS.map((item) => (
+                {ROW_PERSONAS.filter((item) => isCoord || !item.soloCoordinadora).map((item) => (
                     <WorkCard key={item.url} {...item} />
                 ))}
             </Box>

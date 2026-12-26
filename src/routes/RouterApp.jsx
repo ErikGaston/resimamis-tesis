@@ -7,6 +7,7 @@ import { ProfileMotherPage } from '../pages/profile/ProfileMotherPage'
 import { TasksPage } from '../pages/tasks/TasksPage'
 import { VolunteerPage } from '../pages/volunteer/VolunteerPage'
 import { PrivateRoute } from './PrivateRoute'
+import { SoloCoordinadora } from './SoloCoordinadora'
 import { PublicRoute } from './PublicRoute'
 import { RootRedirect } from './RootRedirect'
 import { ErrorBoundary } from '../components/common/ErrorBoundary'
@@ -54,6 +55,7 @@ const MyProfilePage = lazy(() =>
 )
 
 const withAuth = (element) => <PrivateRoute>{element}</PrivateRoute>
+const withCoordinadora = (element) => withAuth(<SoloCoordinadora>{element}</SoloCoordinadora>)
 
 const SuspenseFallback = () => (
   <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', flex: 1 }}>
@@ -87,19 +89,19 @@ export const RouterApp = () => {
     },
     {
       path: 'madres',
-      element: withAuth(<ListMotherPage />),
+      element: withCoordinadora(<ListMotherPage />),
     },
     {
       path: 'madre',
-      element: withAuth(<MotherPage />),
+      element: withCoordinadora(<MotherPage />),
     },
     {
       path: '/madre/perfil/:id',
-      element: withAuth(<ProfileMotherPage />),
+      element: withCoordinadora(<ProfileMotherPage />),
     },
     {
       path: 'voluntaria',
-      element: withAuth(<VolunteerPage />),
+      element: withCoordinadora(<VolunteerPage />),
     },
     {
       path: '/voluntaria/perfil/:id',

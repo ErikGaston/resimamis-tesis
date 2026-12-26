@@ -26,7 +26,7 @@ const TURNOS = [
  * - En el perfil (idVoluntaria): carga los horarios y los guarda con su botón.
  * - En el alta (valor + onCambiar): solo elige; se guarda junto con la voluntaria.
  */
-export function VolunteerHorarioSection({ idVoluntaria, horarios, onSuccess, valor, onCambiar }) {
+export function VolunteerHorarioSection({ idVoluntaria, horarios, onSuccess, valor, onCambiar, soloLectura = false }) {
   const embebido = typeof onCambiar === 'function';
   const dispatch = useDispatch();
   const { getHorarioDias: diasPayload, postHorario: postRes } = useSelector(
@@ -114,7 +114,7 @@ export function VolunteerHorarioSection({ idVoluntaria, horarios, onSuccess, val
   return (
     <Box sx={{ pt: 0.5, pb: 1 }}>
       <Typography sx={{ color: 'rgba(21,44,112,0.75)', fontSize: '0.82rem', mb: 2 }}>
-        Marcá los días que asiste y el turno correspondiente.
+        {soloLectura ? 'Días que asiste y turno.' : 'Marcá los días que asiste y el turno correspondiente.'}
       </Typography>
 
       {diasOptions.length === 0 ? (
@@ -146,6 +146,7 @@ export function VolunteerHorarioSection({ idVoluntaria, horarios, onSuccess, val
                   control={
                     <Checkbox
                       checked={checked}
+                      disabled={soloLectura}
                       onChange={() => toggleDia(dia.value)}
                       sx={{
                         color: 'rgba(21,44,112,0.3)',
@@ -167,6 +168,7 @@ export function VolunteerHorarioSection({ idVoluntaria, horarios, onSuccess, val
                     <Select
                       labelId={`turno-label-${dia.value}`}
                       label="Turno"
+                      disabled={soloLectura}
                       value={seleccion[dia.value]?.turno ?? 'Mañana'}
                       onChange={(e) => setTurno(dia.value, e.target.value)}
                       sx={{ borderRadius: '8px' }}
@@ -183,7 +185,7 @@ export function VolunteerHorarioSection({ idVoluntaria, horarios, onSuccess, val
         </Box>
       )}
 
-      {!embebido && <Button
+      {!embebido && !soloLectura && <Button
         variant="contained"
         fullWidth
         onClick={submit}
